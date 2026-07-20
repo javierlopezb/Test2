@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>BioPráctica | Examen de Admisión</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #0b1219;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+      margin: 0;
+      color: #e1e9f0;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 750px;
+      background: #121a21;
+      border-radius: 2.5rem;
+      padding: 1.8rem;
+      box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(74, 144, 226, 0.15);
+      transition: all 0.2s ease;
+      max-height: 95vh;
+      overflow-y: auto;
+    }
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+    .screen.active {
+      display: flex;
+    }
+    button, .btn {
+      background: #1e2b36;
+      border: 1px solid #2c3b47;
+      color: #d4e2f0;
+      padding: 0.8rem 1.4rem;
+      border-radius: 1.4rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      letter-spacing: 0.2px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+    }
+    button:hover, .btn:hover {
+      background: #2c3e4e;
+      border-color: #4f7aa6;
+      color: white;
+      transform: translateY(-1px);
+    }
+    button.primary {
+      background: #0f62fe;
+      border-color: #0f62fe;
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 6px 14px rgba(15, 98, 254, 0.4);
+    }
+    button.primary:hover {
+      background: #2979ff;
+    }
+    button:disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      filter: grayscale(0.3);
+    }
+    .topic-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+    .topic-card {
+      background: #1d2b35;
+      border: 1px solid #2f404f;
+      border-radius: 1.6rem;
+      padding: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+      flex: 1 1 150px;
+      justify-content: center;
+      font-weight: 500;
+    }
+    .topic-card.selected {
+      background: #0f62fe20;
+      border-color: #0f62fe;
+      box-shadow: 0 0 12px #0f62fe60;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #24313c;
+      border-radius: 20px;
+      margin: 0.5rem 0 1rem;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #0f62fe;
+      width: 0%;
+      border-radius: 20px;
+      transition: width 0.3s ease;
+    }
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+      background: #1c2832;
+      padding: 0.8rem 1.2rem;
+      border-radius: 2rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin: 0.5rem 0;
+    }
+    .option-item {
+      background: #1e2c38;
+      border: 1px solid #2e404e;
+      border-radius: 1.4rem;
+      padding: 1rem 1.3rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 500;
+    }
+    .option-item.selected {
+      background: #0f62fe30;
+      border-color: #0f62fe;
+    }
+    .option-item.correct-reveal {
+      background: #1b4a2c;
+      border-color: #2e7d32;
+    }
+    .option-item.incorrect-reveal {
+      background: #4a1b1b;
+      border-color: #b71c1c;
+    }
+    .feedback-card {
+      background: #1b2732;
+      border-radius: 1.8rem;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      border-left: 6px solid #ff9800;
+      animation: fadeIn 0.3s ease;
+    }
+    .feedback-card.correct-feedback {
+      border-left: 6px solid #4caf50;
+    }
+    .feedback-card.wrong-feedback {
+      border-left: 6px solid #f44336;
+      background: #2a1e26;
+    }
+    .review-card {
+      background: #1b2732;
+      border-radius: 1.8rem;
+      padding: 1.5rem;
+      margin-bottom: 1.8rem;
+      border-left: 6px solid #0f62fe;
+    }
+    .incorrect-highlight {
+      border-left: 6px solid #ff5252;
+      background: #2a1e26;
+    }
+    .explanation-box {
+      background: #0f1720;
+      border-radius: 1.2rem;
+      padding: 1.2rem;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #bcd0e5;
+    }
+    .score-badge {
+      font-size: 2.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0f62fe, #6c3cfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    select {
+      background: #1e2c38;
+      border: 1px solid #2c3f4b;
+      color: white;
+      padding: 0.7rem 1.2rem;
+      border-radius: 1.4rem;
+      font-weight: 500;
+      outline: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container" id="app">
+  <!-- Pantalla Inicio -->
+  <div id="startScreen" class="screen active">
+    <h2 style="font-size: 2rem; text-align: center;">🧬 BioPráctica</h2>
+    <p style="text-align: center; color: #9aaec9;">Examen tipo admisión · San Marcos · DECO</p>
+    <div style="display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap;">
+      <label>📋 Preguntas:</label>
+      <select id="questionCountSelect">
+        <option value="5">5</option>
+        <option value="10" selected>10</option>
+        <option value="15">15</option>
+        <option value="20">20</option>
+        <option value="25">25</option>
+        <option value="30">30</option>
+      </select>
+    </div>
+    <div>
+      <p style="margin-bottom: 0.8rem;">Selecciona temas:</p>
+      <div class="topic-grid" id="topicSelection">
+        <div class="topic-card" data-topic="bioquimica">🧪 Bioquímica</div>
+        <div class="topic-card" data-topic="citologia">🔬 Citología</div>
+        <div class="topic-card" data-topic="biologia_general">🌿 Biología General</div>
+      </div>
+      <p id="topicWarning" style="color: #ff8a80; font-size:0.85rem; margin-top:0.5rem; display: none;">Selecciona al menos un tema.</p>
+    </div>
+    <button class="primary" id="startExamBtn" style="width: 100%;">Comenzar examen</button>
+  </div>
+
+  <!-- Pantalla Examen -->
+  <div id="examScreen" class="screen">
+    <div class="exam-header">
+      <span id="questionCounter">1/10</span>
+      <span id="timerDisplay">⏱️ 00:00</span>
+      <span id="topicBadge" style="background:#1f3a4b; padding:0.3rem 0.9rem; border-radius:2rem;">Tema</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div id="questionText" style="font-size: 1.25rem; font-weight: 500; margin: 0.5rem 0;">Cargando...</div>
+    <div class="options-grid" id="optionsContainer"></div>
+    <div id="instantFeedbackContainer"></div>
+    <div style="display: flex; gap: 0.8rem; justify-content: space-between; margin-top: 0.5rem;">
+      <button id="prevQuestionBtn" disabled>◀ Anterior</button>
+      <button id="nextQuestionBtn" class="primary" disabled>Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- Pantalla Resultados -->
+  <div id="resultScreen" class="screen">
+    <h2 style="text-align: center;">📊 Resultados</h2>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <span class="score-badge" id="finalScore">0/0</span>
+      <span id="finalTime">⏱️ 00:00</span>
+    </div>
+    <div style="display: flex; gap:1rem; flex-wrap:wrap;">
+      <div>✅ Correctas: <span id="correctCount">0</span></div>
+      <div>❌ Incorrectas: <span id="incorrectCount">0</span></div>
+      <div>📈 Porcentaje: <span id="percentDisplay">0%</span></div>
+      <div>📝 Nota/20: <span id="grade20">0</span></div>
+    </div>
+    <p><strong>Nivel:</strong> <span id="levelDisplay">-</span></p>
+    <div id="topicStats"></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1rem 0;">
+      <button id="reviewBtn" class="primary">🔍 Revisión completa</button>
+      <button id="retryBtn">🔄 Reintentar</button>
+      <button id="newExamBtn">📋 Nuevo examen</button>
+      <button id="printResultsBtn">🖨️ Imprimir</button>
+    </div>
+  </div>
+
+  <!-- Pantalla Revisión -->
+  <div id="reviewScreen" class="screen">
+    <h2>📖 Revisión detallada</h2>
+    <div id="reviewContainer"></div>
+    <button id="backToResultsBtn" style="margin-top:1rem;">⬅ Volver a resultados</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ----- NUEVO BANCO DE 15 PREGUNTAS (REEMPLAZO TOTAL) -----
+    const questionsDB = {
+      bioquimica: [
+        {
+          question: "¿Cuál de las siguientes biomoléculas cumple principalmente una función catalítica en los seres vivos?",
+          options: ["Proteínas", "Carbohidratos", "Lípidos", "Ácidos nucleicos"],
+          correct: 0,
+          explanation: "Las proteínas, en su forma de enzimas, actúan como catalizadores biológicos acelerando reacciones químicas. Los carbohidratos son fuente de energía. Los lípidos forman membranas y reserva energética. Los ácidos nucleicos almacenan información genética, no tienen función catalítica principal.",
+          difficulty: "Media"
+        },
+        {
+          question: "Durante el catabolismo celular se produce principalmente:",
+          options: ["Consumo de ATP para sintetizar moléculas", "Liberación de energía mediante la degradación de moléculas", "Formación exclusiva de proteínas", "Replicación del ADN"],
+          correct: 1,
+          explanation: "El catabolismo es el conjunto de reacciones de degradación de moléculas complejas a simples, liberando energía (ATP). El consumo de ATP para síntesis es anabolismo. La formación exclusiva de proteínas no define al catabolismo. La replicación del ADN ocurre en el núcleo.",
+          difficulty: "Media"
+        },
+        {
+          question: "¿Qué polisacárido constituye la reserva energética característica de los animales?",
+          options: ["Celulosa", "Quitina", "Glucógeno", "Almidón"],
+          correct: 2,
+          explanation: "El glucógeno es el polisacárido de reserva energética en animales, almacenado en hígado y músculos. La celulosa es estructural en plantas. La quitina forma el exoesqueleto de artrópodos. El almidón es la reserva energética vegetal.",
+          difficulty: "Media"
+        },
+        {
+          question: "La principal función del ATP es:",
+          options: ["Almacenar información genética", "Transportar oxígeno", "Transferir energía para las actividades celulares", "Formar la pared celular"],
+          correct: 2,
+          explanation: "El ATP (adenosín trifosfato) es la moneda energética celular, transfiriendo energía mediante la hidrólisis de sus enlaces fosfoanhídrido. El ADN almacena información genética. La hemoglobina transporta oxígeno. La pared celular está formada por celulosa o peptidoglucano.",
+          difficulty: "Media"
+        },
+        {
+          question: "¿Cuál es la función principal del agua en la célula?",
+          options: ["Actuar como principal material genético", "Servir como disolvente y medio para las reacciones químicas", "Almacenar energía", "Formar enzimas"],
+          correct: 1,
+          explanation: "El agua es el disolvente universal y el medio donde ocurren todas las reacciones metabólicas celulares. El material genético es el ADN. Los lípidos y carbohidratos almacenan energía. Las enzimas son proteínas.",
+          difficulty: "Básica"
+        }
+      ],
+      citologia: [
+        {
+          question: "La membrana plasmática está constituida principalmente por:",
+          options: ["Celulosa y quitina", "Fosfolípidos y proteínas", "ADN y ARN", "Glucógeno y colesterol"],
+          correct: 1,
+          explanation: "La membrana plasmática es una bicapa de fosfolípidos con proteínas insertadas (modelo de mosaico fluido). La celulosa y quitina son componentes de paredes celulares. El ADN y ARN son ácidos nucleicos. El glucógeno es reserva energética.",
+          difficulty: "Básica"
+        },
+        {
+          question: "¿Qué organelo sintetiza proteínas destinadas a la secreción celular?",
+          options: ["Retículo endoplásmico rugoso", "Lisosoma", "Peroxisoma", "Mitocondria"],
+          correct: 0,
+          explanation: "El RER tiene ribosomas adheridos que sintetizan proteínas de exportación. Los lisosomas contienen enzimas digestivas. Los peroxisomas degradan peróxidos. Las mitocondrias producen ATP.",
+          difficulty: "Media"
+        },
+        {
+          question: "¿Qué organelo produce la mayor parte del ATP en células eucariotas?",
+          options: ["Aparato de Golgi", "Mitocondria", "Nucléolo", "Lisosoma"],
+          correct: 1,
+          explanation: "Las mitocondrias realizan la respiración celular, produciendo ATP mediante la cadena transportadora de electrones. El aparato de Golgi modifica y empaqueta proteínas. El nucléolo sintetiza ARN ribosomal. Los lisosomas realizan digestión celular.",
+          difficulty: "Media"
+        },
+        {
+          question: "La ósmosis consiste en:",
+          options: ["Movimiento de proteínas", "Movimiento de agua a través de una membrana semipermeable", "Transporte activo de glucosa", "Movimiento exclusivo de iones"],
+          correct: 1,
+          explanation: "La ósmosis es el movimiento pasivo de agua a través de una membrana semipermeable desde una región de menor concentración de solutos a una de mayor concentración. No implica movimiento de proteínas ni es transporte activo.",
+          difficulty: "Media"
+        },
+        {
+          question: "¿Qué estructura contiene la mayor parte del material genético de una célula eucariota?",
+          options: ["Mitocondria", "Núcleo", "Ribosoma", "Lisosoma"],
+          correct: 1,
+          explanation: "El núcleo alberga la mayor parte del ADN celular en forma de cromatina. Las mitocondrias tienen ADN propio pero minoritario. Los ribosomas sintetizan proteínas. Los lisosomas son vesículas digestivas.",
+          difficulty: "Básica"
+        }
+      ],
+      biologia_general: [
+        {
+          question: "La teoría celular establece que:",
+          options: ["Todos los seres vivos están formados por células", "Solo los animales poseen células", "Las células aparecen por generación espontánea", "Los virus son células"],
+          correct: 0,
+          explanation: "La teoría celular postula que todos los organismos están compuestos por una o más células, unidad básica de la vida. Las plantas, hongos y bacterias también tienen células. La generación espontánea fue refutada por Pasteur. Los virus son acelulares.",
+          difficulty: "Básica"
+        },
+        {
+          question: "¿Cuál de los siguientes organismos pertenece al reino Fungi?",
+          options: ["Levadura", "Ameba", "Euglena", "Cianobacteria"],
+          correct: 0,
+          explanation: "La levadura (Saccharomyces) es un hongo unicelular del reino Fungi. La ameba y Euglena son protistas. Las cianobacterias son bacterias (reino Monera).",
+          difficulty: "Media"
+        },
+        {
+          question: "Los virus son considerados acelulares porque:",
+          options: ["No poseen organización celular", "Carecen de ADN", "No contienen proteínas", "Realizan respiración celular"],
+          correct: 0,
+          explanation: "Los virus no tienen estructura celular (membrana, citoplasma, orgánulos). Poseen ADN o ARN. Contienen cápside proteica. No realizan metabolismo propio, por lo que no respiran.",
+          difficulty: "Media"
+        },
+        {
+          question: "¿Cuál es la unidad estructural y funcional de los seres vivos?",
+          options: ["Tejido", "Célula", "Órgano", "Sistema"],
+          correct: 1,
+          explanation: "La célula es la unidad más pequeña capaz de realizar todas las funciones vitales. Los tejidos son conjuntos de células. Los órganos son conjuntos de tejidos. Los sistemas son conjuntos de órganos.",
+          difficulty: "Básica"
+        },
+        {
+          question: "¿Cuál es la secuencia correcta de organización biológica de menor a mayor complejidad?",
+          options: ["Célula → Tejido → Órgano → Sistema → Organismo", "Tejido → Célula → Órgano → Organismo → Sistema", "Órgano → Tejido → Sistema → Célula → Organismo", "Sistema → Órgano → Tejido → Célula → Organismo"],
+          correct: 0,
+          explanation: "La jerarquía biológica correcta es: célula (unidad básica) → tejido (células similares) → órgano (tejidos organizados) → sistema (órganos coordinados) → organismo (ser vivo completo). Las otras opciones invierten este orden.",
+          difficulty: "Básica"
+        }
+      ]
+    };
+
+    // Estado de la aplicación
+    let state = {
+      selectedTopics: [],
+      totalQuestions: 10,
+      examQuestions: [],
+      userAnswers: [],
+      selectedOptions: [],
+      currentIndex: 0,
+      timerSeconds: 0,
+      timerInterval: null,
+      examStarted: false,
+      examFinished: false,
+      feedbackGiven: []
+    };
+
+    // Elementos DOM
+    const startScreen = document.getElementById('startScreen');
+    const examScreen = document.getElementById('examScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const reviewScreen = document.getElementById('reviewScreen');
+    const topicCards = document.querySelectorAll('.topic-card');
+    const startBtn = document.getElementById('startExamBtn');
+    const nextBtn = document.getElementById('nextQuestionBtn');
+    const prevBtn = document.getElementById('prevQuestionBtn');
+    const questionCountSelect = document.getElementById('questionCountSelect');
+    const topicWarning = document.getElementById('topicWarning');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const progressFill = document.getElementById('progressFill');
+    const questionCounter = document.getElementById('questionCounter');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const topicBadge = document.getElementById('topicBadge');
+    const instantFeedbackContainer = document.getElementById('instantFeedbackContainer');
+
+    // Helpers
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function formatTime(sec) {
+      const mins = Math.floor(sec / 60);
+      const secs = sec % 60;
+      return `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function resetState() {
+      stopTimer();
+      state.timerSeconds = 0;
+      state.currentIndex = 0;
+      state.examQuestions = [];
+      state.userAnswers = [];
+      state.selectedOptions = [];
+      state.feedbackGiven = [];
+      state.examFinished = false;
+      state.examStarted = false;
+    }
+
+    function switchScreen(screen) {
+      [startScreen, examScreen, resultScreen, reviewScreen].forEach(s => s.classList.remove('active'));
+      screen.classList.add('active');
+    }
+
+    // Selección de temas
+    topicCards.forEach(card => {
+      card.addEventListener('click', function() {
+        const topic = this.dataset.topic;
+        if (state.selectedTopics.includes(topic)) {
+          state.selectedTopics = state.selectedTopics.filter(t => t !== topic);
+          this.classList.remove('selected');
+        } else {
+          state.selectedTopics.push(topic);
+          this.classList.add('selected');
+        }
+        topicWarning.style.display = 'none';
+      });
+    });
+
+    // Generar preguntas balanceadas
+    function generateExamQuestions(count, topics) {
+      if (topics.length === 0) return [];
+      
+      let allQuestions = [];
+      topics.forEach(topic => {
+        if (questionsDB[topic]) {
+          allQuestions.push(...questionsDB[topic].map(q => ({ ...q, topic })));
+        }
+      });
+      
+      if (allQuestions.length === 0) return [];
+      if (allQuestions.length <= count) return shuffleArray([...allQuestions]);
+
+      // Distribuir equitativamente
+      const questionsPerTopic = Math.floor(count / topics.length);
+      let remainder = count % topics.length;
+      
+      let selected = [];
+      let usedQuestions = new Set();
+      
+      // Primera ronda: tomar questionsPerTopic de cada tema
+      topics.forEach(topic => {
+        const pool = shuffleArray([...questionsDB[topic]]);
+        let taken = 0;
+        for (let q of pool) {
+          if (taken >= questionsPerTopic) break;
+          if (!usedQuestions.has(q.question)) {
+            selected.push({ ...q, topic });
+            usedQuestions.add(q.question);
+            taken++;
+          }
+        }
+      });
+      
+      // Segunda ronda: distribuir el resto (remainder)
+      if (remainder > 0) {
+        const remainingPool = [];
+        topics.forEach(topic => {
+          const pool = questionsDB[topic];
+          pool.forEach(q => {
+            if (!usedQuestions.has(q.question)) {
+              remainingPool.push({ ...q, topic });
+            }
+          });
+        });
+        
+        const shuffledRemaining = shuffleArray(remainingPool);
+        for (let i = 0; i < remainder && i < shuffledRemaining.length; i++) {
+          selected.push(shuffledRemaining[i]);
+          usedQuestions.add(shuffledRemaining[i].question);
+        }
+      }
+      
+      // Si aún faltan preguntas, rellenar con cualquier pregunta disponible
+      if (selected.length < count) {
+        const extraPool = [];
+        topics.forEach(topic => {
+          questionsDB[topic].forEach(q => {
+            if (!usedQuestions.has(q.question)) {
+              extraPool.push({ ...q, topic });
+            }
+          });
+        });
+        const shuffledExtra = shuffleArray(extraPool);
+        for (let i = 0; i < shuffledExtra.length && selected.length < count; i++) {
+          selected.push(shuffledExtra[i]);
+          usedQuestions.add(shuffledExtra[i].question);
+        }
+      }
+      
+      return shuffleArray(selected.slice(0, count));
+    }
+
+    function startExam() {
+      if (state.selectedTopics.length === 0) {
+        topicWarning.style.display = 'block';
+        return;
+      }
+      
+      resetState();
+      state.totalQuestions = parseInt(questionCountSelect.value, 10);
+      state.examQuestions = generateExamQuestions(state.totalQuestions, state.selectedTopics);
+      
+      if (state.examQuestions.length === 0) {
+        alert('No hay preguntas disponibles para los temas seleccionados.');
+        return;
+      }
+      
+      state.totalQuestions = state.examQuestions.length;
+      state.userAnswers = new Array(state.totalQuestions).fill(null);
+      state.selectedOptions = new Array(state.totalQuestions).fill(null);
+      state.feedbackGiven = new Array(state.totalQuestions).fill(false);
+      state.examStarted = true;
+      state.currentIndex = 0;
+      state.timerSeconds = 0;
+      
+      stopTimer();
+      timerDisplay.textContent = `⏱️ 00:00`;
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds++;
+        timerDisplay.textContent = `⏱️ ${formatTime(state.timerSeconds)}`;
+      }, 1000);
+      
+      switchScreen(examScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      if (!state.examStarted || state.examFinished) return;
+      
+      const qData = state.examQuestions[state.currentIndex];
+      if (!qData) return;
+      
+      questionText.textContent = qData.question;
+      topicBadge.textContent = qData.topic.replace('_', ' ').toUpperCase();
+      questionCounter.textContent = `${state.currentIndex + 1}/${state.totalQuestions}`;
+      progressFill.style.width = `${((state.currentIndex + 1) / state.totalQuestions) * 100}%`;
+      
+      instantFeedbackContainer.innerHTML = '';
+      optionsContainer.innerHTML = '';
+      
+      const selectedOpt = state.selectedOptions[state.currentIndex];
+      const feedbackActive = state.feedbackGiven[state.currentIndex];
+      
+      qData.options.forEach((opt, idx) => {
+        const optDiv = document.createElement('div');
+        optDiv.className = 'option-item';
+        
+        if (selectedOpt === idx) optDiv.classList.add('selected');
+        
+        if (feedbackActive) {
+          if (idx === qData.correct) optDiv.classList.add('correct-reveal');
+          else if (idx === selectedOpt && selectedOpt !== qData.correct) optDiv.classList.add('incorrect-reveal');
+          optDiv.style.pointerEvents = 'none';
+        }
+        
+        optDiv.textContent = `${String.fromCharCode(65 + idx)}) ${opt}`;
+        
+        optDiv.addEventListener('click', () => {
+          if (!state.feedbackGiven[state.currentIndex] && !state.examFinished) {
+            selectOption(idx);
+          }
+        });
+        
+        optionsContainer.appendChild(optDiv);
+      });
+      
+      if (feedbackActive && selectedOpt !== null) {
+        showInstantFeedback(qData, selectedOpt);
+      }
+      
+      updateNavigationButtons();
+    }
+
+    function selectOption(index) {
+      if (state.examFinished || state.feedbackGiven[state.currentIndex]) return;
+      
+      state.selectedOptions[state.currentIndex] = index;
+      state.userAnswers[state.currentIndex] = index;
+      state.feedbackGiven[state.currentIndex] = true;
+      
+      const qData = state.examQuestions[state.currentIndex];
+      
+      // Actualizar visualmente todas las opciones
+      document.querySelectorAll('.option-item').forEach((el, i) => {
+        el.classList.toggle('selected', i === index);
+        if (i === qData.correct) el.classList.add('correct-reveal');
+        else if (i === index && index !== qData.correct) el.classList.add('incorrect-reveal');
+        el.style.pointerEvents = 'none';
+      });
+      
+      showInstantFeedback(qData, index);
+      updateNavigationButtons();
+    }
+
+    function showInstantFeedback(qData, selectedIdx) {
+      const isCorrect = selectedIdx === qData.correct;
+      const card = document.createElement('div');
+      card.className = `feedback-card ${isCorrect ? 'correct-feedback' : 'wrong-feedback'}`;
+      
+      let content = '';
+      if (isCorrect) {
+        content = `<strong>✅ ¡Correcto!</strong>`;
+        content += `
+          <div class="explanation-box">
+            <strong>📖 Refuerzo:</strong> ${qData.explanation}
+          </div>
+          <div style="margin-top:0.8rem; background:#1e2a32; padding:0.8rem; border-radius:1rem;">
+            <strong>💡 Dato clave:</strong> ${qData.explanation.split('.')[0]}.
+          </div>
+          <div style="font-size:0.85rem; margin-top:0.4rem;">⭐ Dificultad: ${qData.difficulty || 'Media'}</div>
+          <button onclick="document.getElementById('nextQuestionBtn').click()" style="margin-top:0.8rem; width:100%;" class="primary">Continuar ▶</button>
+        `;
+      } else {
+        content = `<strong>❌ Incorrecto</strong><br>
+                   <span>Tu respuesta: ${String.fromCharCode(65 + selectedIdx)}) ${qData.options[selectedIdx]}</span><br>
+                   <span>✅ Respuesta correcta: ${String.fromCharCode(65 + qData.correct)}) ${qData.options[qData.correct]}</span>`;
+        content += `
+          <div class="explanation-box">
+            <strong>📖 Explicación detallada:</strong> ${qData.explanation}
+          </div>
+          <div style="margin-top:0.8rem; background:#2a1e2a; padding:0.8rem; border-radius:1rem;">
+            <strong>💡 Consejo para recordar:</strong> Relaciona siempre el concepto con su función biológica.<br>
+            <strong>🎯 Truco:</strong> Asocia palabras clave del enunciado con la definición precisa.<br>
+            <strong>📚 Tema:</strong> ${qData.topic.replace('_', ' ')}
+          </div>
+          <div style="font-size:0.85rem; margin-top:0.4rem;">⭐ Dificultad: ${qData.difficulty || 'Media'}</div>
+          <button onclick="document.getElementById('nextQuestionBtn').click()" style="margin-top:0.8rem; width:100%;" class="primary">Continuar ▶</button>
+        `;
+      }
+      
+      card.innerHTML = content;
+      instantFeedbackContainer.innerHTML = '';
+      instantFeedbackContainer.appendChild(card);
+    }
+
+    function updateNavigationButtons() {
+      prevBtn.disabled = state.currentIndex === 0;
+      const hasAnswered = state.selectedOptions[state.currentIndex] !== null;
+      const isLast = state.currentIndex === state.totalQuestions - 1;
+      
+      if (isLast && hasAnswered) {
+        nextBtn.textContent = 'Finalizar examen 🏁';
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.textContent = 'Siguiente ▶';
+        nextBtn.disabled = !hasAnswered;
+      }
+    }
+
+    function goToNextQuestion() {
+      if (state.currentIndex < state.totalQuestions - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        finishExam();
+      }
+    }
+
+    function goToPrevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function finishExam() {
+      stopTimer();
+      state.examFinished = true;
+      state.examStarted = false;
+      calculateAndShowResults();
+    }
+
+    function calculateAndShowResults() {
+      let correct = 0;
+      let incorrect = 0;
+      const topicPerformance = {};
+      
+      state.examQuestions.forEach((q, i) => {
+        const userAns = state.userAnswers[i];
+        const isCorrect = userAns === q.correct;
+        
+        if (isCorrect) correct++;
+        else incorrect++;
+        
+        if (!topicPerformance[q.topic]) {
+          topicPerformance[q.topic] = { correct: 0, total: 0 };
+        }
+        topicPerformance[q.topic].total++;
+        if (isCorrect) topicPerformance[q.topic].correct++;
+      });
+      
+      const total = state.totalQuestions;
+      const percent = total > 0 ? (correct / total) * 100 : 0;
+      const grade20 = total > 0 ? (correct / total) * 20 : 0;
+      
+      let level = '';
+      if (percent >= 90) level = 'Excelente';
+      else if (percent >= 75) level = 'Muy bueno';
+      else if (percent >= 60) level = 'Bueno';
+      else if (percent >= 45) level = 'Regular';
+      else level = 'Necesita reforzar';
+      
+      document.getElementById('finalScore').textContent = `${correct}/${total}`;
+      document.getElementById('finalTime').textContent = `⏱️ ${formatTime(state.timerSeconds)}`;
+      document.getElementById('correctCount').textContent = correct;
+      document.getElementById('incorrectCount').textContent = incorrect;
+      document.getElementById('percentDisplay').textContent = `${Math.round(percent)}%`;
+      document.getElementById('grade20').textContent = grade20.toFixed(1);
+      document.getElementById('levelDisplay').textContent = level;
+      
+      const topicStatsDiv = document.getElementById('topicStats');
+      topicStatsDiv.innerHTML = '<h3>📌 Desempeño por tema</h3>';
+      
+      for (let [topic, data] of Object.entries(topicPerformance)) {
+        const topicPercent = (data.correct / data.total) * 100;
+        topicStatsDiv.innerHTML += `
+          <p>${topic.replace('_', ' ')}: ${data.correct}/${data.total} (${Math.round(topicPercent)}%)</p>
+        `;
+      }
+      
+      switchScreen(resultScreen);
+    }
+
+    // Event Listeners
+    startBtn.addEventListener('click', startExam);
+    nextBtn.addEventListener('click', goToNextQuestion);
+    prevBtn.addEventListener('click', goToPrevQuestion);
+    
+    // Revisión completa
+    document.getElementById('reviewBtn').addEventListener('click', () => {
+      const container = document.getElementById('reviewContainer');
+      container.innerHTML = '';
+      
+      state.examQuestions.forEach((q, i) => {
+        const userAns = state.userAnswers[i];
+        const isCorrect = userAns === q.correct;
+        
+        const card = document.createElement('div');
+        card.className = `review-card ${!isCorrect ? 'incorrect-highlight' : ''}`;
+        
+        let userAnswerText = 'Sin responder';
+        if (userAns !== null && userAns !== undefined) {
+          userAnswerText = `${String.fromCharCode(65 + userAns)}) ${q.options[userAns]}`;
+        }
+        
+        card.innerHTML = `
+          <strong>Pregunta ${i + 1}:</strong> ${q.question}<br>
+          <span>Tu respuesta: ${userAnswerText}</span><br>
+          <span>✅ Correcta: ${String.fromCharCode(65 + q.correct)}) ${q.options[q.correct]}</span>
+          <div class="explanation-box">
+            <strong>📖 Explicación:</strong> ${q.explanation}
+          </div>
+          ${!isCorrect ? `
+            <div style="margin-top:0.8rem; background:#2a1e2a; padding:0.8rem; border-radius:1rem;">
+              <strong>💡 Consejo:</strong> Repasa el concepto clave.<br>
+              <strong>🎯 Truco:</strong> Relaciona estructura con función.<br>
+              <strong>📚 Tema:</strong> ${q.topic.replace('_', ' ')}<br>
+              <strong>⭐ Dificultad:</strong> ${q.difficulty || 'Media'}
+            </div>
+          ` : `
+            <div style="margin-top:0.8rem; background:#1e2a32; padding:0.8rem; border-radius:1rem;">
+              <strong>✅ Tema dominado:</strong> ${q.topic.replace('_', ' ')}<br>
+              <strong>⭐ Dificultad:</strong> ${q.difficulty || 'Media'}
+            </div>
+          `}
+        `;
+        
+        container.appendChild(card);
+      });
+      
+      switchScreen(reviewScreen);
+    });
+    
+    document.getElementById('backToResultsBtn').addEventListener('click', () => {
+      switchScreen(resultScreen);
+    });
+    
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      if (state.examQuestions.length > 0) {
+        stopTimer();
+        state.currentIndex = 0;
+        state.userAnswers = new Array(state.totalQuestions).fill(null);
+        state.selectedOptions = new Array(state.totalQuestions).fill(null);
+        state.feedbackGiven = new Array(state.totalQuestions).fill(false);
+        state.examFinished = false;
+        state.examStarted = true;
+        state.timerSeconds = 0;
+        
+        timerDisplay.textContent = `⏱️ 00:00`;
+        state.timerInterval = setInterval(() => {
+          state.timerSeconds++;
+          timerDisplay.textContent = `⏱️ ${formatTime(state.timerSeconds)}`;
+        }, 1000);
+        
+        switchScreen(examScreen);
+        renderQuestion();
+      }
+    });
+    
+    document.getElementById('newExamBtn').addEventListener('click', () => {
+      resetState();
+      switchScreen(startScreen);
+    });
+    
+    document.getElementById('printResultsBtn').addEventListener('click', () => {
+      window.print();
+    });
+    
+    // Inicializar timerDisplay
+    timerDisplay.textContent = `⏱️ 00:00`;
+  })();
+</script>
+</body>
+</html>
